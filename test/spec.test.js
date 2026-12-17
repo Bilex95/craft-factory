@@ -83,8 +83,10 @@ test("a renamed project with the same description is a near-duplicate", () => {
 });
 
 test("distinct projects in the same domain are not flagged", () => {
+  // flaky-radar has since shipped, so leave it out of the manifest it is compared with.
+  const others = manifest.filter((r) => r.name !== "flaky-radar");
   assert.strictEqual(
-    findDuplicate({ repoName: "flaky-radar", description: "Compare JUnit XML results across CI runs to separate flaky tests from genuinely broken ones." }, manifest),
+    findDuplicate({ repoName: "flaky-radar", description: "Compare JUnit XML results across CI runs to separate flaky tests from genuinely broken ones." }, others),
     null
   );
 });
