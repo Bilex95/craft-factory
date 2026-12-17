@@ -5,7 +5,11 @@ on:
     # Tuesday & Thursday 11:05 UTC (12:05 WAT) + random 0-3h sleep below.
     #   Tue -> generate + publish a new public repo, then post the digest.
     #   Thu -> post a hand-refinement pass (checklist + rot scan). No new repo.
-    - cron: "5 11 * * 2,4"
+    # Two separate lines so the decide job can tell them apart. GitHub often
+    # starts scheduled runs many hours late (Thursday runs have landed on
+    # Friday), so routing by the cron that fired is safer than by today's date.
+    - cron: "5 11 * * 2"
+    - cron: "5 11 * * 4"
   workflow_dispatch:
     inputs:
       mode:
@@ -31,8 +35,13 @@ jobs:
       - id: pick
         run: |
           REQ="${{ inputs.mode || 'auto' }}"
+          CRON="${{ github.event.schedule }}"
           if [ "$REQ" != "auto" ]; then
             echo "mode=$REQ" >> "$GITHUB_OUTPUT"
+          elif [ "$CRON" = "5 11 * * 4" ]; then
+            echo "mode=refine" >> "$GITHUB_OUTPUT"
+          elif [ "$CRON" = "5 11 * * 2" ]; then
+            echo "mode=new" >> "$GITHUB_OUTPUT"
           else
             DOW=$(date -u +%u)   # 1=Mon .. 7=Sun
             if [ "$DOW" = "4" ]; then
