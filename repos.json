@@ -130,5 +130,11 @@
     "description": "Map requirement IDs to JUnit test results and list requirements with no passing test.",
     "area": "qa-testing",
     "createdAt": "2026-12-22"
+  },
+  {
+    "name": "llm-json-guard",
+    "description": "Validate an AI model's JSON reply against a schema before an automation acts on it.",
+    "area": "ai-automation",
+    "createdAt": "2026-12-29"
   }
 ]
